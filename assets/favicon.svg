@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Monte Carlo Forecast">
+  <!-- Browser tab icon. Purely geometric: a rising line inside a widening
+       wedge. No text, no letterforms. The background colour is the site
+       accent colour (--c-accent in assets/css/site.css); if you change the
+       accent there, change the fill below to match. -->
+  <rect width="32" height="32" rx="6" fill="#1a5490"/>
+  <path d="M6 23 L26 8 L26 19 L6 25 Z" fill="#ffffff" opacity="0.28"/>
+  <path d="M6 24 L26 13" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

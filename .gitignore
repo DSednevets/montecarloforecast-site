@@ -1,0 +1,16 @@
+# Files that should never be committed to this repository.
+
+# Operating-system folder metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and IDE settings
+.vscode/
+.idea/
+*.swp
+
+# Local working files. Any file named *.local or *.local.md stays on your
+# machine and is never committed.
+*.local
+*.local.md

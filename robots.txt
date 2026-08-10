@@ -1,0 +1,6 @@
+# This site is not ready to be found by search engines yet.
+# This rule is one of THREE things that must be removed together at launch.
+# See README.md, step 8. Do not change it on its own.
+
+User-agent: *
+Disallow: /
