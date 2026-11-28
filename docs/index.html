@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Documentation | Monte Carlo Forecast</title>
+<meta name="description" content="How to run a Monte Carlo forecast in Jira and read the results.">
+<!-- REMOVE BEFORE PUBLIC LAUNCH — see README step 8 -->
+<meta name="robots" content="noindex">
+
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M4 24 L28 6 L28 19 L4 26 Z" fill="currentColor" opacity="0.18"/><path d="M4 25 L28 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span>Monte Carlo Forecast</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+      <li><a href="/docs/" aria-current="page">Documentation</a></li>
+      <li><a href="/support/">Support</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/security/">Security</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <div class="wrap">
+<h1>Documentation</h1>
+    <p class="lead">How to run a forecast in Jira, how the dates are calculated, and how to read them.</p>
+
+    <ul class="toc">
+      <li><a href="#start">Get started</a></li>
+      <li><a href="#scope">Choose what to forecast</a></li>
+      <li><a href="#calculation">How the forecast is calculated</a></li>
+      <li><a href="#results">Read the results</a></li>
+      <li><a href="#scenario">Scenarios</a></li>
+      <li><a href="#settings">Project settings</a></li>
+      <li><a href="#sharing">Share and export</a></li>
+      <li><a href="#quality">Data quality and limitations</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+    </ul>
+
+    <h2 id="start">Get started</h2>
+    <ol>
+      <li>A Jira administrator installs Monte Carlo Forecast from the Atlassian Marketplace.</li>
+      <li>In Jira, open <strong>Apps</strong> in the top menu and choose <strong>Monte Carlo Forecast</strong>.</li>
+      <li>Choose a <strong>Project</strong>, then an Epic, a Version or both.</li>
+      <li>Click <strong>Run</strong>. The forecast appears in two blocks: one counted in work items, one in story points.</li>
+    </ol>
+    <p>The app shows only what you can already see in Jira. Two people with different Jira permissions may get different results for the same scope.</p>
+
+    <h2 id="scope">Choose what to forecast</h2>
+    <h3>Team tab</h3>
+    <ul>
+      <li><strong>Epic only:</strong> the scope is the work items under that Epic.</li>
+      <li><strong>Epic and Version:</strong> the work items under the Epic that have that fix version.</li>
+      <li><strong>Version only:</strong> the project's work items with that fix version. When a version is chosen, a release burnup with your <strong>Release</strong> date is shown as well.</li>
+      <li><strong>Team</strong> (optional): a Jira component. It narrows both the scope and the history, so the forecast uses that team's pace.</li>
+    </ul>
+    <p>The history always comes from the whole project (or the chosen team), not only from the Epic or version, because a team's pace comes from all of its work.</p>
+    <h3>JQL tab</h3>
+    <p>Write any JQL query to define the scope. It can span several projects. The query runs with your Jira permissions. In JQL mode the forecast counts work items only, and the history starts from the Start date you set.</p>
+    <h3>Dates and history</h3>
+    <ul>
+      <li><strong>History</strong>: how many full weeks of completed work to learn from, 4 to 104.</li>
+      <li><strong>Start</strong>: where the chart begins.</li>
+      <li><strong>Target</strong>: the date you need to finish by. The forecast shows the chance of making it.</li>
+    </ul>
+
+    <h2 id="calculation">How the forecast is calculated</h2>
+    <ol>
+      <li><strong>History.</strong> The app counts the work items and story points completed in each full week (Monday to Sunday, UTC) of the History period. The current, unfinished week is not used. Completed means the Done status category, minus resolutions such as Won't Do or Duplicate.</li>
+      <li><strong>Simulation.</strong> 10,000 times, the app builds a possible future week by week. Each week it picks one week from the history at random (the same week can be picked again) and adds what was completed in it, until the remaining work is done.</li>
+      <li><strong>Zero weeks count.</strong> Weeks with nothing completed are part of the history and can be picked, so slow weeks are part of the forecast.</li>
+      <li><strong>Horizon.</strong> Each simulation covers at most 18 months. A run that does not finish by then is counted as later than the horizon and never gets an invented date.</li>
+    </ol>
+    <p>You can check the history yourself: open <strong>Weekly history</strong> in the Throughput tile to see every week, its completed items and story points, with links to the work items in Jira.</p>
+
+    <h2 id="results">Read the results</h2>
+    <dl>
+      <dt><strong>P15, P50, P85</strong></dt>
+      <dd><p>Dates taken from the 10,000 runs. P85 means 85% of the simulations finished on or before that date. P50 is the median: half finished earlier, half later. P15 is an optimistic date that only 15% of runs reached.</p></dd>
+      <dt><strong>Which date to share</strong></dt>
+      <dd><p>For commitments outside the team, use P85. P50 is a coin flip: fine for internal planning, risky as a promise.</p></dd>
+      <dt><strong>Chance by the target</strong></dt>
+      <dd><p>The share of simulations that finished on or before your Target date. If the target lies beyond the 18-month horizon, it is shown as a lower bound, for example "≥ 64%".</p></dd>
+      <dt><strong>On track or At risk</strong></dt>
+      <dd><p>On track when P50 is on or before the target, At risk when it is later, with the number of days either way.</p></dd>
+      <dt><strong>Confidence</strong></dt>
+      <dd><p>Describes the history, not the date. High: 12 or more weeks with completed work. Medium: 6 to 11. Low: fewer than 6, or more than 5% of simulations ran past the horizon.</p></dd>
+      <dt><strong>Happy Path</strong></dt>
+      <dd><p>A straight line, not a simulation: the team's average weekly pace in the weeks before Start, drawn from Start to the total scope. It shows where you would be at your earlier pace.</p></dd>
+    </dl>
+
+    <h2 id="scenario">Scenarios</h2>
+    <p>A scenario adds what your history does not know about. It is saved in your browser, separately for each tab.</p>
+    <ul>
+      <li><strong>Capacity:</strong> 30% scales every simulated week to 30% of the team's throughput. Values above 100% mean acceleration. Empty means 100%.</li>
+      <li><strong>Scope growth:</strong> work you expect to be added, as a percentage of the current scope or a number of items or points, exact or a range. Each simulation picks a value from the range at random.</li>
+      <li><strong>Scope filter (JQL):</strong> narrows the scope, for example <code>labels = MVP</code> to forecast only the MVP inside a large Epic. The history is not filtered. <strong>Check</strong> validates the filter with Jira.</li>
+    </ul>
+    <p>In JQL mode only Scope growth is available. With a scenario, the dates and the chance follow it, and "Without scenario" shows the plain forecast.</p>
+
+    <h2 id="settings">Project settings</h2>
+    <p>Open Settings with the gear button. Settings are kept per project:</p>
+    <ul>
+      <li><strong>Work item types</strong> counted as delivered work. Default: Story and Task.</li>
+      <li><strong>Estimation field</strong> used for story points. Default: the story point field.</li>
+      <li><strong>Excluded resolutions:</strong> Done work items with these resolutions were not delivered and are left out of the scope and the history. Default: Won't Do, Duplicate, Cannot Reproduce and similar.</li>
+    </ul>
+    <p>Everyone can view Settings. Only project administrators and Jira administrators can change them.</p>
+
+    <h2 id="sharing">Share and export</h2>
+    <p><strong>Copy link</strong> copies a link with the settings of the last successful forecast, including the scenario. It opens a live forecast: the same settings with fresh Jira data. The recipient needs access to the project in Jira. Opening a shared link does not change your own saved filters; <strong>Clear</strong> returns to them.</p>
+    <p><strong>Export</strong> saves a chart as a PNG or the forecast as a PDF report with the same link. Exports are created in your browser.</p>
+
+    <h2 id="quality">Data quality and limitations</h2>
+    <p>The <strong>Data quality</strong> row lists what may weaken a forecast: few weeks with completed work, simulations past the horizon, work items without estimates, excluded resolutions, or settings that refer to deleted types or resolutions. The forecast is still shown; read it with care.</p>
+    <ul>
+      <li>The forecast assumes the team keeps working as it did in the History period. Changes in team size, holidays or priorities need a scenario.</li>
+      <li>Scope history uses creation dates. Work removed from the scope is not shown on the chart.</li>
+      <li>Capacity scales throughput linearly; values above 100% are an approximation.</li>
+      <li>Scope growth is added at once, not gradually.</li>
+      <li>Dates move in whole weeks, and only full weeks of history count.</li>
+    </ul>
+
+    <h2 id="troubleshooting">Troubleshooting</h2>
+    <dl>
+      <dt><strong>"Choose work item types in Settings"</strong></dt>
+      <dd><p>The project has no work item types selected for counting. A project administrator can choose them in Settings.</p></dd>
+      <dt><strong>The Story points block has no dates</strong></dt>
+      <dd><p>The estimation field is not set or not available in this project, or no open work item has an estimate. Choose the field in Settings, or use the Items block.</p></dd>
+      <dt><strong>"Jira is rate limiting requests"</strong></dt>
+      <dd><p>Jira asked the app to slow down. Wait a minute and click <strong>Retry</strong>.</p></dd>
+      <dt><strong>The forecast differs from a colleague's</strong></dt>
+      <dd><p>The app reads Jira with each person's own permissions. If you can see different work items, the scope and the history differ too.</p></dd>
+    </dl>
+    <p>Still stuck? See <a href="/support/">Support</a>.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <ul>
+      <li><a href="/docs/" aria-current="page">Documentation</a></li>
+      <li><a href="/support/">Support</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/security/">Security</a></li>
+      <li><a href="mailto:support@montecarloforecast.com">support@montecarloforecast.com</a></li>
+    </ul>
+    <p>Monte Carlo Forecast is an independent app for Jira Cloud. Atlassian and Jira are trademarks of Atlassian. This site is not affiliated with or endorsed by Atlassian.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,14 +1,13 @@
 # montecarloforecast-site
 
-The holding page for `montecarloforecast.com`.
+The website for `montecarloforecast.com`: the home page and the pages the
+Atlassian Marketplace listing links to (documentation, support, privacy policy,
+security).
 
-This repository contains the holding page only. Nothing else is published here
-yet.
+There is nothing to install and nothing to build for the website itself. It is
+plain HTML and one CSS file.
 
-There is nothing to install and nothing to build. It is plain HTML and one CSS
-file. Edit a file, save it, refresh the browser.
-
-The page loads **nothing from any other website** — no fonts, no scripts, no
+The pages load **nothing from any other website** — no fonts, no scripts, no
 images, no analytics. Keep it that way. It also means the site needs no cookie
 banner.
 
@@ -18,18 +17,23 @@ banner.
 
 | File | What it is | Safe to edit? |
 | --- | --- | --- |
-| `index.html` | The holding page itself. All the visible words are here. | Yes. |
-| `404.html` | Shown when someone types an address that does not exist. Same styling, links back to the home page. | Yes, rarely needed. |
-| `assets/css/site.css` | The only stylesheet. Its first section is a list of colours, spacing and text sizes with a plain-language comment on each. | **The first section, yes.** Change `--c-accent` to change the accent colour of the page. |
+| `tools/build-pages.py` | **The source of every page.** All visible words, the menu and the footer are here. Run `python tools/build-pages.py` and it rewrites the `.html` files below. | Yes — edit here, not in the `.html` files. |
+| `index.html` | The home page. Generated. | Through the script. |
+| `docs/index.html` | Documentation. Generated. | Through the script. |
+| `support/index.html` | Support. Generated. | Through the script. |
+| `privacy/index.html` | Privacy policy. Generated. | Through the script. |
+| `security/index.html` | Security and vulnerability reporting. Generated. | Through the script. |
+| `404.html` | Shown for an address that does not exist. Generated. | Through the script. |
+| `assets/css/site.css` | The only stylesheet. Its first section is a list of colours, spacing and text sizes with a plain-language comment on each. | **The first section, yes.** Change `--c-accent` to change the accent colour. |
 | `assets/favicon.svg` | The small icon in the browser tab. | Yes, if you have a replacement. |
+| `CNAME` | Created by GitHub when the custom domain was set. Contains `montecarloforecast.com`. | **No.** Deleting it un-attaches the domain. |
 | `.nojekyll` | An empty file. It tells GitHub Pages to publish these files exactly as they are, with no processing. | **No.** Leave it, and do not delete it. |
-| `robots.txt` | Currently asks search engines **not** to index the site. One of three indexing blocks — see step 8. | Yes, at launch only. |
+| `robots.txt` | Currently asks search engines **not** to index the site. One of the indexing blocks — see step 8. | Yes, at launch only. |
 | `.gitignore` | A list of junk files Git should ignore. | Rarely. |
 | `README.md` | This file. It is uploaded with everything else but is not part of the website. | Yes. |
 
-There is no `CNAME` file in this repository **on purpose**. GitHub creates and
-commits that file itself when you enter the custom domain in the Pages settings
-— see step 4d and step 4g.
+The `.html` files are generated, so an edit made directly in one of them is lost
+the next time the script runs. The script uses only Python's standard library.
 
 ---
 
@@ -251,17 +255,16 @@ not delete it. Deleting it un-attaches the domain.
 
 ## Step 8 — what to remove at launch
 
-The site is currently held back from search engines in **three separate
-places**. Remove all three **at the same time**, and not before the site is
+The site is currently held back from search engines in **two kinds of
+places**: a `noindex` line in every page, and `robots.txt`. Remove both **at the same time**, and not before the site is
 meant to be found.
 
 | Where | What to remove |
 | --- | --- |
-| `index.html`, in the `<head>` | The line `<meta name="robots" content="noindex">` **and** the comment directly above it |
-| `404.html`, in the `<head>` | The same two lines |
+| `tools/build-pages.py`, in the page template | The line `<meta name="robots" content="noindex">` **and** the comment directly above it; then run the script so every page loses them |
 | `robots.txt` | Change `Disallow: /` to an empty `Disallow:` |
 
-To find the first two, search the folder for `REMOVE BEFORE PUBLIC LAUNCH`. When
+To check, search the folder for `REMOVE BEFORE PUBLIC LAUNCH`. When
 that finds nothing and `robots.txt` reads as below, the site is open to search
 engines. Commit and push.
 
@@ -274,7 +277,7 @@ An empty `Disallow:` — nothing after the colon — is the canonical way to say
 "no path is disallowed". Do not write `Allow: /` instead; `Allow` is a later
 extension that not every crawler honours.
 
-Why all three: `robots.txt` asks crawlers not to *visit* the pages; `noindex`
+Why both: `robots.txt` asks crawlers not to *visit* the pages; `noindex`
 tells them not to *list* a page they reached anyway, for example through a link
 someone shared. Removing one and leaving the other in place gives you a
 half-hidden site that is confusing to diagnose months later.
