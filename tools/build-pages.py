@@ -291,7 +291,7 @@ PRIVACY = f"""
     <h1>Privacy policy</h1>
     <p class="meta">Last updated {UPDATED}</p>
 
-    <p>This policy explains what data the Monte Carlo Forecast app for Jira Cloud (the "app") and this website use, where it is kept, and your choices. The app and the website are provided by [VENDOR LEGAL NAME], [COUNTRY] ("we").</p>
+    <p>This policy explains what data the Monte Carlo Forecast app for Jira Cloud (the "app") and this website use, where it is kept, and your choices. The app and the website are provided by Dmytro Sednivets, Georgia ("we").</p>
 
     <h2>Summary</h2>
     <ul>
