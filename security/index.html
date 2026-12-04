@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Security | Monte Carlo Forecast</title>
+<meta name="description" content="How Monte Carlo Forecast for Jira handles security and how to report a vulnerability.">
+<!-- REMOVE BEFORE PUBLIC LAUNCH — see README step 8 -->
+<meta name="robots" content="noindex">
+
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M4 24 L28 6 L28 19 L4 26 Z" fill="currentColor" opacity="0.18"/><path d="M4 25 L28 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span>Monte Carlo Forecast</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+      <li><a href="/docs/">Documentation</a></li>
+      <li><a href="/support/">Support</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/security/" aria-current="page">Security</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <div class="wrap">
+<h1>Security</h1>
+    <p class="lead">How Monte Carlo Forecast is built to keep your Jira data where it is.</p>
+
+    <h2>Architecture</h2>
+    <ul>
+      <li>The app is built on Atlassian Forge. Its code and its storage run on Atlassian's infrastructure, inside the boundary of your Jira site.</li>
+      <li>The app has no external servers and makes no network requests outside Atlassian. It is designed to qualify for Atlassian's "Runs on Atlassian" programme.</li>
+      <li>Jira is read with the permissions of the person using the app, so nobody sees more through the app than they can see in Jira.</li>
+      <li>The app stores no credentials, tokens or passwords.</li>
+      <li>Only project administrators and Jira administrators can change project settings; this is checked on the server side, not only in the interface.</li>
+    </ul>
+
+    <h2>Permissions the app asks for</h2>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">Scope</th><th scope="col">Why the app needs it</th></tr></thead>
+      <tbody>
+        <tr><td><code>read:jira-work</code></td><td>To read projects, versions, components, fields and work items for the scope and history of a forecast. The app never writes to Jira.</td></tr>
+        <tr><td><code>storage:app</code></td><td>To keep per-project settings in Forge app storage.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2>Data handling</h2>
+    <p>What the app reads, what it stores and for how long is described in the <a href="/privacy/">privacy policy</a>.</p>
+
+    <h2>Development practices</h2>
+    <ul>
+      <li>Every change goes through an automated test suite and lint before it is deployed.</li>
+      <li>Dependencies are audited for known vulnerabilities, and the app is kept on Atlassian-supported runtimes.</li>
+      <li>The app asks for the smallest set of Jira permissions that its features need. Any new permission is listed here before release.</li>
+    </ul>
+
+    <h2 id="report">Report a vulnerability</h2>
+    <p>Email <a href="mailto:support@montecarloforecast.com?subject=Security">support@montecarloforecast.com</a> with "Security" in the subject. Describe the issue and how to reproduce it. Please do not test against Jira sites that are not your own, and give us reasonable time to fix the issue before you disclose it publicly.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <ul>
+      <li><a href="/docs/">Documentation</a></li>
+      <li><a href="/support/">Support</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/security/" aria-current="page">Security</a></li>
+      <li><a href="mailto:support@montecarloforecast.com">support@montecarloforecast.com</a></li>
+    </ul>
+    <p>Monte Carlo Forecast is an independent app for Jira Cloud. Atlassian and Jira are trademarks of Atlassian. This site is not affiliated with or endorsed by Atlassian.</p>
+  </div>
+</footer>
+
+</body>
+</html>
