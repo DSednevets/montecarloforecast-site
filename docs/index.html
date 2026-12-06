@@ -52,7 +52,7 @@
       <li>A Jira administrator installs Monte Carlo Forecast from the Atlassian Marketplace.</li>
       <li>In Jira, open <strong>Apps</strong> in the top menu and choose <strong>Monte Carlo Forecast</strong>.</li>
       <li>Choose a <strong>Project</strong>, then an Epic, a Version or both.</li>
-      <li>Click <strong>Run</strong>. The forecast appears in two blocks: one counted in work items, one in story points.</li>
+      <li>Click <strong>Run</strong>. The tabs above the result switch the view: <strong>Burnup · Items</strong>, <strong>Burnup · Story points</strong> and, with a version, <strong>Release · Items</strong>.</li>
     </ol>
     <p>The app shows only what you can already see in Jira. Two people with different Jira permissions may get different results for the same scope.</p>
 
@@ -62,7 +62,7 @@
       <li><strong>Epic only:</strong> the scope is the work items under that Epic.</li>
       <li><strong>Epic and Version:</strong> the work items under the Epic that have that fix version.</li>
       <li><strong>Version only:</strong> the project's work items with that fix version. When a version is chosen, a release burnup with your <strong>Release</strong> date is shown as well.</li>
-      <li><strong>Team</strong> (optional): a Jira component. It narrows both the scope and the history, so the forecast uses that team's pace.</li>
+      <li><strong>Team</strong> (optional): a Jira component, an Atlassian team or a label. It narrows both the scope and the history, so the forecast uses that team's pace.</li>
     </ul>
     <p>The history always comes from the whole project (or the chosen team), not only from the Epic or version, because a team's pace comes from all of its work.</p>
     <h3>JQL tab</h3>
@@ -71,28 +71,32 @@
     <ul>
       <li><strong>History</strong>: how many full weeks of completed work to learn from, 4 to 104.</li>
       <li><strong>Start</strong>: where the chart begins.</li>
-      <li><strong>Target</strong>: the date you need to finish by. The forecast shows the chance of making it.</li>
+      <li><strong>Deadline</strong>: the date you need to finish by. The forecast shows the odds of making it.</li>
     </ul>
 
     <h2 id="calculation">How the forecast is calculated</h2>
     <ol>
-      <li><strong>History.</strong> The app counts the work items and story points completed in each full week (Monday to Sunday, UTC) of the History period. The current, unfinished week is not used. Completed means the Done status category, minus resolutions such as Won't Do or Duplicate.</li>
+      <li><strong>History.</strong> The app counts the work items and story points completed in each full week (Monday to Sunday, UTC) of the History period. The current, unfinished week is not used. Completed means the Done status category, minus excluded resolutions such as Won't Do or Duplicate and excluded Done statuses such as Cancelled.</li>
       <li><strong>Simulation.</strong> 10,000 times, the app builds a possible future week by week. Each week it picks one week from the history at random (the same week can be picked again) and adds what was completed in it, until the remaining work is done.</li>
       <li><strong>Zero weeks count.</strong> Weeks with nothing completed are part of the history and can be picked, so slow weeks are part of the forecast.</li>
       <li><strong>Horizon.</strong> Each simulation covers at most 18 months. A run that does not finish by then is counted as later than the horizon and never gets an invented date.</li>
     </ol>
-    <p>You can check the history yourself: open <strong>Weekly history</strong> in the Throughput tile to see every week, its completed items and story points, with links to the work items in Jira.</p>
+    <p>You can check the history yourself: open <strong>Weekly history</strong> under <strong>What drives this forecast</strong> to see every week, its completed items and story points, with links to the work items in Jira.</p>
 
     <h2 id="results">Read the results</h2>
     <dl>
-      <dt><strong>P15, P50, P85</strong></dt>
-      <dd><p>Dates taken from the 10,000 runs. P85 means 85% of the simulations finished on or before that date. P50 is the median: half finished earlier, half later. P15 is an optimistic date that only 15% of runs reached.</p></dd>
+      <dt><strong>Likely finish · P50</strong></dt>
+      <dd><p>The median of the 10,000 runs: half finished on or before this date, half later.</p></dd>
+      <dt><strong>Early P15, Likely P50, Safe P85</strong></dt>
+      <dd><p>Listed under <strong>Finish dates</strong> with the gap to your deadline. Safe (P85): 85% of the simulations finished on or before it. Early (P15): an optimistic date that only 15% of runs reached. On the burnup, the <strong>Odds range</strong> is the band between Early and Safe.</p></dd>
       <dt><strong>Which date to share</strong></dt>
-      <dd><p>For commitments outside the team, use P85. P50 is a coin flip: fine for internal planning, risky as a promise.</p></dd>
-      <dt><strong>Chance by the target</strong></dt>
-      <dd><p>The share of simulations that finished on or before your Target date. If the target lies beyond the 18-month horizon, it is shown as a lower bound, for example "≥ 64%".</p></dd>
+      <dd><p>For commitments outside the team, use Safe (P85). Likely (P50) is a coin flip: fine for internal planning, risky as a promise.</p></dd>
+      <dt><strong>Odds by deadline</strong></dt>
+      <dd><p>The share of simulations that finished on or before your Deadline (or Release) date. If the deadline lies beyond the 18-month horizon, it is shown as a lower bound, for example "≥ 64%". <strong>Check a date</strong> gives the odds for any other date, and the <strong>Odds</strong> view of the chart shows them for every date.</p></dd>
       <dt><strong>On track or At risk</strong></dt>
-      <dd><p>On track when P50 is on or before the target, At risk when it is later, with the number of days either way.</p></dd>
+      <dd><p>On track when the likely finish is on or before the deadline, At risk when it is later, with the number of days either way.</p></dd>
+      <dt><strong>Done so far and Team pace</strong></dt>
+      <dd><p>Done so far is the finished part of the scope. Team pace is the average completed per week over the History period, shown beside the pace the deadline needs. <strong>What drives this forecast</strong> compares the two and shows scope growth and the weekly history.</p></dd>
       <dt><strong>Confidence</strong></dt>
       <dd><p>Describes the history, not the date. High: 12 or more weeks with completed work. Medium: 6 to 11. Low: fewer than 6, or more than 5% of simulations ran past the horizon.</p></dd>
       <dt><strong>Happy Path</strong></dt>
@@ -106,7 +110,7 @@
       <li><strong>Scope growth:</strong> work you expect to be added, as a percentage of the current scope or a number of items or points, exact or a range. Each simulation picks a value from the range at random.</li>
       <li><strong>Scope filter (JQL):</strong> narrows the scope, for example <code>labels = MVP</code> to forecast only the MVP inside a large Epic. The history is not filtered. <strong>Check</strong> validates the filter with Jira.</li>
     </ul>
-    <p>In JQL mode only Scope growth is available. With a scenario, the dates and the chance follow it, and "Without scenario" shows the plain forecast.</p>
+    <p>In JQL mode only Scope growth is available. With a scenario, the dates, the odds range and the odds by deadline follow it, and "Without scenario" shows the plain forecast.</p>
 
     <h2 id="settings">Project settings</h2>
     <p>Open Settings with the gear button. Settings are kept per project:</p>
@@ -114,15 +118,16 @@
       <li><strong>Work item types</strong> counted as delivered work. Default: Story and Task.</li>
       <li><strong>Estimation field</strong> used for story points. Default: the story point field.</li>
       <li><strong>Excluded resolutions:</strong> Done work items with these resolutions were not delivered and are left out of the scope and the history. Default: Won't Do, Duplicate, Cannot Reproduce and similar.</li>
+      <li><strong>Excluded Done statuses</strong> (Team tab): Done statuses that mean the work was not delivered, such as Cancelled, are left out the same way.</li>
     </ul>
     <p>Everyone can view Settings. Only project administrators and Jira administrators can change them.</p>
 
     <h2 id="sharing">Share and export</h2>
     <p><strong>Copy link</strong> copies a link with the settings of the last successful forecast, including the scenario. It opens a live forecast: the same settings with fresh Jira data. The recipient needs access to the project in Jira. Opening a shared link does not change your own saved filters; <strong>Clear</strong> returns to them.</p>
-    <p><strong>Export</strong> saves a chart as a PNG or the forecast as a PDF report with the same link. Exports are created in your browser.</p>
+    <p><strong>Export</strong> saves the chart on screen as a PNG or a one-page PDF report of it with the same link. Exports are created in your browser.</p>
 
     <h2 id="quality">Data quality and limitations</h2>
-    <p>The <strong>Data quality</strong> row lists what may weaken a forecast: few weeks with completed work, simulations past the horizon, work items without estimates, excluded resolutions, or settings that refer to deleted types or resolutions. The forecast is still shown; read it with care.</p>
+    <p>The <strong>Data quality</strong> row lists what may weaken a forecast: few weeks with completed work, simulations past the horizon, work items without estimates, excluded work items, or settings that refer to deleted types or resolutions. The forecast is still shown; read it with care.</p>
     <ul>
       <li>The forecast assumes the team keeps working as it did in the History period. Changes in team size, holidays or priorities need a scenario.</li>
       <li>Scope history uses creation dates. Work removed from the scope is not shown on the chart.</li>
@@ -135,8 +140,8 @@
     <dl>
       <dt><strong>"Choose work item types in Settings"</strong></dt>
       <dd><p>The project has no work item types selected for counting. A project administrator can choose them in Settings.</p></dd>
-      <dt><strong>The Story points block has no dates</strong></dt>
-      <dd><p>The estimation field is not set or not available in this project, or no open work item has an estimate. Choose the field in Settings, or use the Items block.</p></dd>
+      <dt><strong>The Story points view has no dates</strong></dt>
+      <dd><p>The estimation field is not set or not available in this project, or no open work item has an estimate. Choose the field in Settings, or use the Items view.</p></dd>
       <dt><strong>"Jira is rate limiting requests"</strong></dt>
       <dd><p>Jira asked the app to slow down. Wait a minute and click <strong>Retry</strong>.</p></dd>
       <dt><strong>The forecast differs from a colleague's</strong></dt>

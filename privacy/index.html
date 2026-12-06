@@ -46,14 +46,14 @@
     </ul>
 
     <h2>Data the app reads</h2>
-    <p>When you run a forecast, the app reads from Jira, with your permissions: projects, versions, components, fields, resolutions, status categories, and the work items in the chosen scope and history (their type, status, resolution, dates, estimate, Epic and fix version). It uses this data to calculate the forecast and shows the result to you. It does not store the work items.</p>
+    <p>When you run a forecast, the app reads from Jira, with your permissions: projects, versions, components, fields, resolutions, statuses, status categories, and the work items in the chosen scope and history (their type, status, resolution, dates, estimate, Epic, fix version, components, labels and team). It uses this data to calculate the forecast and shows the result to you. It does not store the work items.</p>
 
     <h2>Data the app stores</h2>
     <div class="table-scroll">
     <table>
       <thead><tr><th scope="col">What</th><th scope="col">Where</th><th scope="col">Why</th></tr></thead>
       <tbody>
-        <tr><td>Project settings: chosen work item types, estimation field and excluded resolutions (as Jira IDs) and the date of the last change. No names, email addresses or account IDs.</td><td>Forge app storage in your Jira site, operated by Atlassian.</td><td>So the whole team gets the same forecast settings for a project.</td></tr>
+        <tr><td>Project settings: chosen work item types, estimation field, excluded resolutions and excluded Done statuses (as Jira IDs) and the date of the last change. No names, email addresses or account IDs.</td><td>Forge app storage in your Jira site, operated by Atlassian.</td><td>So the whole team gets the same forecast settings for a project.</td></tr>
         <tr><td>A cached reference to the project's estimation field, refreshed every 24 hours.</td><td>Forge app storage, as above.</td><td>To avoid looking it up on every forecast.</td></tr>
         <tr><td>Your filters, scenarios and display preferences.</td><td>Your browser's local storage, on your device only.</td><td>So the app opens with your last choices.</td></tr>
       </tbody>
