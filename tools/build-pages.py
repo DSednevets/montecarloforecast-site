@@ -5,7 +5,7 @@ import sys, pathlib
 
 ROOT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent
 EMAIL = "support@montecarloforecast.com"
-UPDATED = "28 November 2026"
+UPDATED = "7 December 2026"
 
 NAV = [("/docs/", "Documentation"), ("/support/", "Support"), ("/privacy/", "Privacy"), ("/security/", "Security")]
 
