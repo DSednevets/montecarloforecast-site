@@ -410,6 +410,10 @@ main.home .hero-band { padding: var(--s-7) 0 calc(var(--s-7) + var(--s-4)); }
 .demo .d-dot    { fill: var(--c-sky); }
 .demo .d-plabel { fill: var(--c-sky); font-size: 13px; font-weight: 650; font-family: var(--font-sans); }
 .demo .d-deadline line { stroke: var(--c-deadline); stroke-width: 2.5; }
+.demo .d-dlabel { fill: var(--c-deadline); font-size: 13px; font-weight: 700; font-family: var(--font-sans); }
+.demo .d-tick { stroke: #2a5180; }
+/* A halo in the panel colour keeps labels readable where lines cross them. */
+.demo .d-plabel, .demo .d-dlabel, .demo .d-note { paint-order: stroke; stroke: var(--c-ink-2); stroke-width: 5px; stroke-linejoin: round; }
 .demo .d-deadline rect { fill: var(--c-deadline); }
 .demo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-3); }
 .demo-controls input[type=range] { min-width: 10rem; }
