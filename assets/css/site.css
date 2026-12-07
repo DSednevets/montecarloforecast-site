@@ -1,8 +1,8 @@
 /* ==========================================================================
    Monte Carlo Forecast — holding page stylesheet
    --------------------------------------------------------------------------
-   This is the only stylesheet in this repository, and it is deliberately
-   small: it styles one page and nothing else.
+   This is the only stylesheet in this repository. It styles every page:
+   the home page, the documentation, support, privacy and security pages.
 
    PART 1 below is the settings layer. To change a colour, a gap or a text
    size anywhere on the page, change the value in PART 1 — do not hunt
@@ -21,13 +21,16 @@
      same format any colour picker gives you.
      -------------------------------------------------------------------- */
 
-  --c-bg:           #faf8f4;  /* page background — warm off-white           */
+  --c-bg:           #f6f7f5;  /* page background — cool off-white           */
   --c-text:         #16181a;  /* body text — near-black, not pure black     */
   --c-text-muted:   #55595e;  /* secondary text and small print             */
   --c-heading:      #0e1012;  /* headings — a touch darker than body text   */
   --c-accent:       #1a5490;  /* THE ONE ACCENT COLOUR — deep blue          */
   --c-accent-hover: #123c69;  /* the accent, darker, for hover              */
   --c-focus:        #1a5490;  /* keyboard focus ring                        */
+  --c-rule:         #d8dcdf;  /* thin lines: header, footer, tables         */
+  --c-band:         #1a549022;/* forecast range shading in the chart        */
+  --c-surface:      #ffffff;  /* tables and the chart panel                 */
 
   /* --- SPACING SCALE ---------------------------------------------------
      One consistent set of gaps. rem = multiples of the browser's base
@@ -60,7 +63,10 @@
   --lh-tight: 1.15;      /* headings                                        */
   --lh-body:  1.65;      /* paragraphs — roomy, easier to read              */
 
-  --measure: 46ch;       /* maximum line length for text on this page       */
+  --measure: 66ch;       /* maximum line length for reading text            */
+  --page-max: 60rem;     /* maximum width of header, footer and the chart   */
+  --t-h2:   1.375rem;    /* 22px — section headings                         */
+  --t-h3:   1.125rem;    /* 18px — sub-headings in documentation            */
 
   /* --- SHAPE AND LAYOUT ------------------------------------------------- */
 
@@ -82,6 +88,9 @@
     --c-accent:       #8cbcec;
     --c-accent-hover: #b0d2f4;
     --c-focus:        #8cbcec;
+    --c-rule:         #2c3238;
+    --c-band:         #8cbcec2e;
+    --c-surface:      #1b1f23;
   }
 }
 
@@ -92,7 +101,9 @@
 
 
 /* ==========================================================================
-   PART 2 — THE PAGE
+   PART 2 — THE PAGES
+   Every page has the same frame: a header with the name and the menu, the
+   page content, and a footer. Text is left-aligned in one readable column.
    ========================================================================== */
 
 *,
@@ -101,47 +112,102 @@
 
 html { -webkit-text-size-adjust: 100%; }
 
-/* The page is one centred column. min-height uses dvh where supported so
-   the centring is correct on phones with a retracting address bar. */
 body {
   margin: 0;
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--s-7) var(--page-pad);
   background: var(--c-bg);
   color: var(--c-text);
   font-family: var(--font-sans);
   font-size: var(--t-base);
   line-height: var(--lh-body);
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
 }
 
-main { max-width: var(--measure); }
-
-/* The small geometric mark above the title. Decorative only. */
-.mark {
-  display: block;
-  width: 34px;
-  height: 34px;
-  margin-bottom: var(--s-6);
-  color: var(--c-accent);
+/* The shared width for header, content and footer. */
+.wrap {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--page-pad);
 }
+
+/* Skip link: invisible until reached with the Tab key. */
+.skip {
+  position: absolute;
+  left: var(--s-4);
+  top: -4rem;
+  padding: var(--s-2) var(--s-3);
+  background: var(--c-surface);
+}
+.skip:focus { top: var(--s-4); }
+
+/* --- HEADER ----------------------------------------------------------- */
+
+.site-header { border-bottom: 1px solid var(--c-rule); }
+
+.site-header .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-6);
+  padding-top: var(--s-4);
+  padding-bottom: var(--s-4);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  color: var(--c-heading);
+  font-weight: 600;
+  text-decoration: none;
+}
+.brand:hover { color: var(--c-heading); }
+.brand svg { width: 26px; height: 26px; color: var(--c-accent); flex: none; }
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-sm);
+}
+.site-nav a { color: var(--c-text-muted); text-decoration: none; }
+.site-nav a:hover { color: var(--c-accent); text-decoration: underline; }
+.site-nav a[aria-current="page"] { color: var(--c-heading); font-weight: 600; }
+
+/* --- CONTENT ---------------------------------------------------------- */
+
+main { padding-top: var(--s-7); padding-bottom: var(--s-7); }
+
+main > .wrap > * { max-width: var(--measure); }
+main > .wrap > .wide { max-width: none; }
+
+h1, h2, h3 { color: var(--c-heading); line-height: var(--lh-tight); font-weight: 600; text-wrap: balance; }
 
 h1 {
   margin: 0 0 var(--s-5);
-  color: var(--c-heading);
   font-size: var(--t-h1);
-  line-height: var(--lh-tight);
-  font-weight: 600;
   letter-spacing: -0.025em;
-  text-wrap: balance;
 }
 
-p { margin: 0 0 var(--s-4); }
-p:last-child { margin-bottom: 0; }
+h2 {
+  margin: var(--s-7) 0 var(--s-4);
+  font-size: var(--t-h2);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  margin: var(--s-6) 0 var(--s-3);
+  font-size: var(--t-h3);
+}
+
+p, ul, ol, dl, table { margin: 0 0 var(--s-4); }
+ul, ol { padding-left: 1.25em; }
+li { margin-bottom: var(--s-2); }
+li::marker { color: var(--c-text-muted); }
 
 .lead {
   font-size: var(--t-lg);
@@ -149,10 +215,14 @@ p:last-child { margin-bottom: 0; }
   margin-bottom: var(--s-6);
 }
 
-.contact {
-  font-size: var(--t-sm);
-  color: var(--c-text-muted);
-  margin-top: var(--s-6);
+.meta { font-size: var(--t-sm); color: var(--c-text-muted); }
+
+code {
+  font-size: 0.92em;
+  padding: 0.05em 0.3em;
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  border: 1px solid var(--c-rule);
 }
 
 a {
@@ -161,13 +231,103 @@ a {
   text-underline-offset: 0.18em;
   text-decoration-thickness: 1px;
 }
-
 a:hover { color: var(--c-accent-hover); }
 
-/* Visible keyboard focus. Do not remove: it is what makes the page usable
+/* Tables: used for scopes and stored data. They scroll sideways on a phone
+   instead of squeezing the words. */
+.table-scroll { overflow-x: auto; margin-bottom: var(--s-4); }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-sm);
+  background: var(--c-surface);
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--s-3);
+  border: 1px solid var(--c-rule);
+}
+th { color: var(--c-heading); font-weight: 600; }
+
+/* Documentation: the list of sections at the top. */
+.toc { font-size: var(--t-sm); padding-left: 1.25em; }
+.toc li { margin-bottom: var(--s-2); }
+
+/* --- HOME PAGE: THE FORECAST CHART ------------------------------------
+   The one picture on the site: an example burnup with the forecast range.
+   It is inline SVG, so it loads nothing from anywhere.
+   -------------------------------------------------------------------- */
+
+.hero h1 { font-size: clamp(2.25rem, 4.2vw + 1rem, 3.75rem); max-width: 20ch; }
+
+.chart {
+  margin: var(--s-6) 0 var(--s-4);
+  padding: var(--s-4) var(--s-4) var(--s-3);
+  background: var(--c-surface);
+  border: 1px solid var(--c-rule);
+  border-radius: 6px;
+}
+.chart { overflow-x: auto; }
+.chart svg { display: block; width: 100%; min-width: 34rem; height: auto; }
+.chart figcaption { font-size: var(--t-sm); color: var(--c-text-muted); padding-top: var(--s-3); }
+
+.chart .grid     { stroke: var(--c-rule); stroke-width: 1; }
+.chart .axis     { fill: var(--c-text-muted); font-size: 12px; font-family: var(--font-sans); }
+.chart .scope    { fill: none; stroke: var(--c-text-muted); stroke-width: 2; stroke-dasharray: 5 4; }
+.chart .done     { fill: none; stroke: var(--c-heading); stroke-width: 2.5; }
+.chart .band     { fill: var(--c-band); }
+.chart .p        { stroke: var(--c-accent); stroke-width: 1.5; }
+.chart .p50      { stroke: var(--c-accent); stroke-width: 2.5; }
+.chart .dot      { fill: var(--c-accent); }
+.chart .plabel   { fill: var(--c-accent); font-size: 13px; font-weight: 600; font-family: var(--font-sans); }
+.chart .note     { fill: var(--c-text-muted); font-size: 12px; font-family: var(--font-sans); }
+
+/* Three plain facts under the chart, side by side on wide screens. */
+.facts {
+  display: grid;
+  gap: var(--s-5) var(--s-6);
+  margin: var(--s-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.facts li { margin: 0; }
+.facts strong { display: block; color: var(--c-heading); margin-bottom: var(--s-2); }
+@media (min-width: 48em) {
+  .facts { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* --- FOOTER ----------------------------------------------------------- */
+
+.site-footer {
+  border-top: 1px solid var(--c-rule);
+  font-size: var(--t-sm);
+  color: var(--c-text-muted);
+}
+.site-footer .wrap { padding-top: var(--s-5); padding-bottom: var(--s-6); }
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+  margin: 0 0 var(--s-3);
+  padding: 0;
+  list-style: none;
+}
+.site-footer p { margin: 0 0 var(--s-2); }
+
+/* Visible keyboard focus. Do not remove: it is what makes the site usable
    without a mouse. */
 :focus-visible {
   outline: 2px solid var(--c-focus);
   outline-offset: 3px;
   border-radius: var(--r-sm);
 }
+
+@media print {
+  .site-header, .site-footer, .skip { display: none; }
+  body { background: #fff; color: #000; }
+}
+
+/* Definition lists in the documentation: a term, then its explanation. */
+dt { margin-top: var(--s-4); color: var(--c-heading); }
+dd { margin: var(--s-2) 0 0; }

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Monte Carlo Forecast</title>
-<meta name="description" content="Monte Carlo Forecast is a delivery forecasting app for Jira Cloud. It has not been released yet.">
+<title>Monte Carlo Forecast for Jira</title>
+<meta name="description" content="Monte Carlo Forecast is a delivery forecasting app for Jira Cloud: dates with odds, built from your team's own history.">
 <!-- REMOVE BEFORE PUBLIC LAUNCH — see README step 8 -->
 <meta name="robots" content="noindex">
 
@@ -14,24 +14,76 @@
 </head>
 <body>
 
-<main>
+<a class="skip" href="#content">Skip to content</a>
 
-  <!-- Decorative mark only. It carries no meaning and is hidden from screen
-       readers, so nothing is lost by removing it. -->
-  <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-    <path d="M4 24 L28 6 L28 19 L4 26 Z" fill="currentColor" opacity="0.18"/>
-    <path d="M4 25 L28 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-  </svg>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M4 24 L28 6 L28 19 L4 26 Z" fill="currentColor" opacity="0.18"/><path d="M4 25 L28 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span>Monte Carlo Forecast</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+      <li><a href="/docs/">Documentation</a></li>
+      <li><a href="/support/">Support</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/security/">Security</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
 
-  <h1>Monte Carlo Forecast</h1>
+<main id="content">
+  <div class="wrap">
+<div class="hero">
+      <h1>When will it be done? Ask your team's own history.</h1>
+      <p class="lead">Monte Carlo Forecast is an app for Jira Cloud. It replays the work your team actually completed, 10,000 times, and shows the dates your remaining work is likely to finish by, with the odds for each date.</p>
+    </div>
 
-  <p class="lead">A Monte Carlo delivery forecasting app for Jira Cloud. It has not been released yet.</p>
+    <figure class="chart wide">
+      <svg viewBox="0 0 760 300" role="img" aria-labelledby="chart-title">
+        <title id="chart-title">Example forecast: 27 of 48 work items done. Likely finish 29 December, safe date 26 January.</title>
+        <line class="grid" x1="44" x2="740" y1="262.0" y2="262.0"/><text class="axis" x="36" y="266.0" text-anchor="end">0</text><line class="grid" x1="44" x2="740" y1="180.7" y2="180.7"/><text class="axis" x="36" y="184.7" text-anchor="end">20</text><line class="grid" x1="44" x2="740" y1="99.3" y2="99.3"/><text class="axis" x="36" y="103.3" text-anchor="end">40</text><line class="grid" x1="44" x2="740" y1="18.0" y2="18.0"/><text class="axis" x="36" y="22.0" text-anchor="end">60</text><text class="axis" x="44.0" y="284" text-anchor="middle">Jul</text><text class="axis" x="146.1" y="284" text-anchor="middle">Aug</text><text class="axis" x="245.8" y="284" text-anchor="middle">Sep</text><text class="axis" x="345.6" y="284" text-anchor="middle">Oct</text><text class="axis" x="447.7" y="284" text-anchor="middle">Nov</text><text class="axis" x="547.4" y="284" text-anchor="middle">Dec</text><text class="axis" x="647.2" y="284" text-anchor="middle">Jan</text>
+        <path class="band" d="M392.0,152.2 L554.4,66.8 L716.8,66.8 Z"/>
+        <path class="scope" d="M44.0,123.7 L136.8,123.7 L136.8,99.3 L252.8,99.3 L252.8,74.9 L392.0,74.9 L392.0,66.8 L740.0,66.8"/>
+        <path class="done" d="M44.0,262.0 L67.2,257.9 L90.4,249.8 L113.6,245.7 L136.8,245.7 L160.0,233.5 L183.2,225.4 L206.4,221.3 L229.6,209.1 L252.8,201.0 L276.0,196.9 L299.2,188.8 L322.4,176.6 L345.6,172.5 L368.8,164.4 L392.0,152.2"/>
+        <line class="p" x1="392.0" y1="152.2" x2="554.4" y2="66.8" stroke-dasharray="2 4"/><line class="p50" x1="392.0" y1="152.2" x2="624.0" y2="66.8"/><line class="p" x1="392.0" y1="152.2" x2="716.8" y2="66.8" stroke-dasharray="7 4"/><circle class="dot" cx="554.4" cy="66.8" r="4"/><circle class="dot" cx="624.0" cy="66.8" r="4"/><circle class="dot" cx="716.8" cy="66.8" r="4"/><text class="plabel" x="564.4" y="54.8" text-anchor="end">Early P15 · 8 Dec</text><text class="plabel" x="624.0" y="36.8" text-anchor="middle">Likely P50 · 29 Dec</text><text class="plabel" x="726.8" y="54.8" text-anchor="end">Safe P85 · 26 Jan</text><text class="note" x="384.0" y="58.8" text-anchor="end">48 in scope</text><text class="note" x="400.0" y="170.2">27 done</text><line class="grid" x1="392.0" x2="392.0" y1="18" y2="262" stroke-dasharray="3 3"/><text class="note" x="392.0" y="20" text-anchor="middle">Today</text>
+      </svg>
+      <figcaption>An example forecast. The solid line is work completed, the dashed line is the total scope. The shaded odds range runs from Early (P15) to Safe (P85): 85% of the simulated futures finish by 26 January.</figcaption>
+    </figure>
 
-  <p>The full site and the documentation are in preparation.</p>
+    <ul class="facts wide">
+      <li><strong>Dates with odds, not a single guess</strong>A likely finish date, early and safe dates, the odds of meeting your deadline, and whether you are on track.</li>
+      <li><strong>Built from your Jira data</strong>Completed work per full week, counted in work items and story points, for a project, an Epic, a version, a team or any JQL.</li>
+      <li><strong>Your data stays in Atlassian</strong>The app runs on Atlassian Forge, reads Jira with your own permissions and sends nothing to any other server.</li>
+    </ul>
 
-  <p class="contact"><a href="mailto:support@montecarloforecast.com">support@montecarloforecast.com</a></p>
+    <h2>What you can forecast</h2>
+    <ul>
+      <li><strong>An Epic or a release.</strong> Pick a Product Goal (Epic), a fix version, or both. Narrow it to one team: a Jira component, an Atlassian team or a label.</li>
+      <li><strong>Any scope you can write in JQL,</strong> across several projects if you need to.</li>
+      <li><strong>What-if scenarios.</strong> Part of the team on holiday, or more work expected to arrive: set a capacity or a scope growth range and see how the dates move.</li>
+      <li><strong>A release burnup</strong> with your release date drawn on the chart.</li>
+      <li><strong>Check a date.</strong> Asked "can we ship by March?" Enter the date and see the odds.</li>
+    </ul>
 
+    <h2>Share it</h2>
+    <p>Copy a link that opens the same forecast with fresh Jira data for a colleague, or export the chart as a PNG or the full forecast as a PDF report.</p>
+
+    <h2>Availability</h2>
+    <p>Monte Carlo Forecast is being prepared for the Atlassian Marketplace. Read the <a href="/docs/">documentation</a> to see how it works, or write to <a href="mailto:support@montecarloforecast.com">support@montecarloforecast.com</a> with questions.</p>
+  </div>
 </main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <ul>
+      <li><a href="/docs/">Documentation</a></li>
+      <li><a href="/support/">Support</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/security/">Security</a></li>
+      <li><a href="mailto:support@montecarloforecast.com">support@montecarloforecast.com</a></li>
+    </ul>
+    <p>Monte Carlo Forecast is an independent app for Jira Cloud. Atlassian and Jira are trademarks of Atlassian. This site is not affiliated with or endorsed by Atlassian.</p>
+  </div>
+</footer>
 
 </body>
 </html>
