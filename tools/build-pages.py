@@ -14,7 +14,7 @@ MARK = ('<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">'
         '<path d="M4 25 L28 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>')
 
 
-def page(path, title, description, body, current=None):
+def page(path, title, description, body, current=None, home=False):
     nav = "\n".join(
         f'      <li><a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{label}</a></li>'
         for href, label in NAV)
@@ -31,9 +31,9 @@ def page(path, title, description, body, current=None):
 <meta name="robots" content="noindex">
 
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css">{'<script src="/assets/js/forecast-demo.js" defer></script>' if home else ''}
 </head>
-<body>
+<body{' class="is-home"' if home else ''}>
 
 <a class="skip" href="#content">Skip to content</a>
 
@@ -48,11 +48,7 @@ def page(path, title, description, body, current=None):
   </div>
 </header>
 
-<main id="content">
-  <div class="wrap">
-{body.strip()}
-  </div>
-</main>
+{('<main id="content" class="home">' + chr(10) + body.strip() + chr(10) + '</main>') if home else ('<main id="content">' + chr(10) + '  <div class="wrap">' + chr(10) + body.strip() + chr(10) + '  </div>' + chr(10) + '</main>')}
 
 <footer class="site-footer">
   <div class="wrap">
@@ -72,81 +68,103 @@ def page(path, title, description, body, current=None):
     out.write_text(html, encoding="utf-8")
 
 
-# ---------------------------------------------------------------- chart
-# Example burnup, drawn by hand. x: weeks, y: items. Viewbox 760 x 300.
-def chart():
-    x0, x1, y0, y1 = 44, 740, 262, 18          # plot area
-    weeks = 30                                  # x range
-    ymax = 60
-    X = lambda w: x0 + (x1 - x0) * w / weeks
-    Y = lambda v: y0 - (y0 - y1) * v / ymax
-    done = [0, 1, 3, 4, 4, 7, 9, 10, 13, 15, 16, 18, 21, 22, 24, 27]   # weeks 0..15
-    scope = [(0, 34), (4, 34), (4, 40), (9, 40), (9, 46), (15, 46), (15, 48), (30, 48)]
-    today = 15
-    p15, p50, p85 = 22, 25, 29
-    grid = "".join(f'<line class="grid" x1="{x0}" x2="{x1}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>'
-                   f'<text class="axis" x="{x0-8}" y="{Y(v)+4:.1f}" text-anchor="end">{v}</text>'
-                   for v in range(0, ymax + 1, 20))
-    months = [(0, "Jul"), (4.4, "Aug"), (8.7, "Sep"), (13, "Oct"), (17.4, "Nov"), (21.7, "Dec"), (26, "Jan")]
-    xt = "".join(f'<text class="axis" x="{X(w):.1f}" y="{y0+22}" text-anchor="middle">{m}</text>' for w, m in months)
-    d_done = "M" + " L".join(f"{X(i):.1f},{Y(v):.1f}" for i, v in enumerate(done))
-    d_scope = "M" + " L".join(f"{X(w):.1f},{Y(v):.1f}" for w, v in scope)
-    top = Y(48)
-    band = (f'<path class="band" d="M{X(today):.1f},{Y(done[-1]):.1f} L{X(p15):.1f},{top:.1f} '
-            f'L{X(p85):.1f},{top:.1f} Z"/>')
-    plines = (f'<line class="p" x1="{X(today):.1f}" y1="{Y(done[-1]):.1f}" x2="{X(p15):.1f}" y2="{top:.1f}" stroke-dasharray="2 4"/>'
-              f'<line class="p50" x1="{X(today):.1f}" y1="{Y(done[-1]):.1f}" x2="{X(p50):.1f}" y2="{top:.1f}"/>'
-              f'<line class="p" x1="{X(today):.1f}" y1="{Y(done[-1]):.1f}" x2="{X(p85):.1f}" y2="{top:.1f}" stroke-dasharray="7 4"/>')
-    dots = "".join(f'<circle class="dot" cx="{X(w):.1f}" cy="{top:.1f}" r="4"/>' for w in (p15, p50, p85))
-    labels = (f'<text class="plabel" x="{X(p15)+10:.1f}" y="{top-12:.1f}" text-anchor="end">Early P15 · 8 Dec</text>'
-              f'<text class="plabel" x="{X(p50):.1f}" y="{top-30:.1f}" text-anchor="middle">Likely P50 · 29 Dec</text>'
-              f'<text class="plabel" x="{X(p85)+10:.1f}" y="{top-12:.1f}" text-anchor="end">Safe P85 · 26 Jan</text>')
-    notes = (f'<text class="note" x="{X(today)-8:.1f}" y="{Y(48)-8:.1f}" text-anchor="end">48 in scope</text>'
-             f'<text class="note" x="{X(today)+8:.1f}" y="{Y(done[-1])+18:.1f}">27 done</text>'
-             f'<line class="grid" x1="{X(today):.1f}" x2="{X(today):.1f}" y1="{y1}" y2="{y0}" stroke-dasharray="3 3"/>'
-             f'<text class="note" x="{X(today):.1f}" y="{y1+2}" text-anchor="middle">Today</text>')
-    return f"""    <figure class="chart wide">
-      <svg viewBox="0 0 760 300" role="img" aria-labelledby="chart-title">
-        <title id="chart-title">Example forecast: 27 of 48 work items done. Likely finish 29 December, safe date 26 January.</title>
-        {grid}{xt}
-        {band}
-        <path class="scope" d="{d_scope}"/>
-        <path class="done" d="{d_done}"/>
-        {plines}{dots}{labels}{notes}
-      </svg>
-      <figcaption>An example forecast. The solid line is work completed, the dashed line is the total scope. The shaded odds range runs from Early (P15) to Safe (P85): 85% of the simulated futures finish by 26 January.</figcaption>
-    </figure>"""
-
-
 # ---------------------------------------------------------------- home
+def shot(name, alt, w=1840, h=900, lazy=True):
+    loading = ' loading="lazy"' if lazy else ''
+    return f'<img src="/assets/img/{name}.webp" width="{w}" height="{h}" alt="{alt}"{loading} decoding="async">'
+
+
 HOME = f"""
-    <div class="hero">
-      <h1>When will it be done? Ask your team's own history.</h1>
-      <p class="lead">Monte Carlo Forecast is an app for Jira Cloud. It replays the work your team actually completed, 10,000 times, and shows the dates your remaining work is likely to finish by, with the odds for each date.</p>
+  <section class="hero-band" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title">When will it be done?</h1>
+        <p class="lead">Your team has answered it before, week after week, in Jira. Monte Carlo Forecast replays that real pace 10,000 times and gives you the likely finish date, a date you can safely promise, and the odds for any deadline.</p>
+        <p class="hero-actions"><a class="btn" href="#screens">See the app</a> <a class="btn btn-quiet" href="/docs/">How it works</a></p>
+        <p class="hero-note">For Jira Cloud. Free for teams of up to 10 users.</p>
+      </div>
+      <figure class="demo" id="demo">
+        <figcaption class="demo-head">
+          <span class="demo-q">Done by <strong data-out="date">your deadline</strong>?</span>
+          <span class="demo-odds" data-out="odds" aria-live="polite">–</span>
+        </figcaption>
+        <svg viewBox="0 0 760 330" role="img" aria-label="A forecast burnup for an example team. Drag the deadline to read the odds."></svg>
+        <noscript><p class="demo-fallback">Turn on JavaScript to run the live forecast.</p></noscript>
+        <div class="demo-controls">
+          <label for="deadline">Deadline</label>
+          <input id="deadline" type="range" min="1" max="30" value="12" step="1">
+          <button type="button" class="btn btn-small" data-action="rerun">Run 10,000 again</button>
+        </div>
+        <p class="demo-dates">Early <span data-out="p15">–</span>, likely <span data-out="p50">–</span>, safe <span data-out="p85">–</span>. A real Monte Carlo run in your browser on an example team: 27 of 48 items done in 16 weeks.</p>
+      </figure>
     </div>
+  </section>
 
-{chart()}
+  <section class="screens" id="screens" aria-labelledby="screens-title">
+    <div class="wrap">
+      <h2 id="screens-title">This is the app, inside Jira</h2>
+      <p class="section-lead">One screen. Pick the work on the left, press Run, read the answer.</p>
+      <figure class="shot shot-main">
+        <picture>
+          <source srcset="/assets/img/app-burnup-dark.webp" media="(prefers-color-scheme: dark)">
+          {shot("app-burnup", "Monte Carlo Forecast in Jira: forecast setup on the left, Likely finish, Odds by deadline, Done so far and Team pace on top, and a burnup with Early, Likely and Safe finish lines", lazy=False)}
+        </picture>
+      </figure>
 
-    <ul class="facts wide">
-      <li><strong>Dates with odds, not a single guess</strong>A likely finish date, early and safe dates, the odds of meeting your deadline, and whether you are on track.</li>
-      <li><strong>Built from your Jira data</strong>Completed work per full week, counted in work items and story points, for a project, an Epic, a version, a team or any JQL.</li>
-      <li><strong>Your data stays in Atlassian</strong>The app runs on Atlassian Forge, reads Jira with your own permissions and sends nothing to any other server.</li>
-    </ul>
+      <div class="feature">
+        <figure class="shot">{shot("app-odds", w=1362, h=626, alt="Odds view: the chance of being done by each date, with the deadline marked")}</figure>
+        <div class="feature-copy">
+          <h3>Odds for the date you were asked about</h3>
+          <p>Someone asks "can we ship by March?" Switch the chart to Odds and the answer is a number, not a feeling. Check a date gives the odds for any other day.</p>
+        </div>
+      </div>
 
-    <h2>What you can forecast</h2>
-    <ul>
-      <li><strong>An Epic or a release.</strong> Pick a Product Goal (Epic), a fix version, or both. Narrow it to one team: a Jira component, an Atlassian team or a label.</li>
-      <li><strong>Any scope you can write in JQL,</strong> across several projects if you need to.</li>
-      <li><strong>What-if scenarios.</strong> Part of the team on holiday, or more work expected to arrive: set a capacity or a scope growth range and see how the dates move.</li>
-      <li><strong>A release burnup</strong> with your release date drawn on the chart.</li>
-      <li><strong>Check a date.</strong> Asked "can we ship by March?" Enter the date and see the odds.</li>
-    </ul>
+      <div class="feature">
+        <figure class="shot">{shot("app-finish-dates", w=1362, h=458, alt="Finish dates table with the gap to the deadline, and What drives this forecast: pace, scope growth and weekly history")}</figure>
+        <div class="feature-copy">
+          <h3>Three dates and why they are what they are</h3>
+          <p>Early, Likely and Safe, each with its gap to your deadline. What drives this forecast shows the pace you have against the pace you need, how much the scope grew, and every week of history behind it.</p>
+        </div>
+      </div>
 
-    <h2>Share it</h2>
-    <p>Copy a link that opens the same forecast with fresh Jira data for a colleague, or export the chart as a PNG or the full forecast as a PDF report.</p>
+      <div class="feature">
+        <figure class="shot">{shot("app-scenario", w=1362, h=794, alt="Scenario: the team at 80% capacity and 5 to 10% more work, with the dates moving later")}</figure>
+        <div class="feature-copy">
+          <h3>Try the what-if before you commit</h3>
+          <p>Someone is on holiday, more work will surely arrive. Set the capacity and a scope growth range and watch the dates move, next to the plain forecast.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <h2>Availability</h2>
-    <p>Monte Carlo Forecast is being prepared for the Atlassian Marketplace. Read the <a href="/docs/">documentation</a> to see how it works, or write to <a href="mailto:{EMAIL}">{EMAIL}</a> with questions.</p>
+  <section class="steps" aria-labelledby="steps-title">
+    <div class="wrap">
+      <h2 id="steps-title">From question to answer in a minute</h2>
+      <ol class="step-list">
+        <li><strong>Pick the work.</strong> An epic, a release, a team (component, Atlassian team or label) or any JQL query.</li>
+        <li><strong>Press Run.</strong> The app reads the finished work of the last weeks and runs 10,000 futures.</li>
+        <li><strong>Share the answer.</strong> Copy a live link, or export a PNG or a one-page PDF for the people who asked.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="trust" aria-labelledby="trust-title">
+    <div class="wrap">
+      <h2 id="trust-title" class="visually-hidden">Your data</h2>
+      <ul class="trust-list">
+        <li><strong>Runs on Atlassian.</strong> Built on Forge. Nothing is sent to any other server.</li>
+        <li><strong>Read-only.</strong> The app reads Jira with each person's own permissions and changes nothing.</li>
+        <li><strong>Ready out of the box.</strong> Sensible defaults for work item types, story points and resolutions.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cta-band" aria-labelledby="cta-title">
+    <div class="wrap">
+      <h2 id="cta-title">Coming to the Atlassian Marketplace</h2>
+      <p>Monte Carlo Forecast is getting ready for the Marketplace. Want it on your Jira first? Write to <a href="mailto:{EMAIL}">{EMAIL}</a>, or read the <a href="/docs/">documentation</a>.</p>
+    </div>
+  </section>
 """
 
 # ---------------------------------------------------------------- docs
@@ -391,7 +409,7 @@ NOTFOUND = """
     <p><a href="/">Go to the home page</a> or open the <a href="/docs/">documentation</a>.</p>
 """
 
-page("index.html", None, "Monte Carlo Forecast is a delivery forecasting app for Jira Cloud: dates with odds, built from your team's own history.", HOME)
+page("index.html", None, "When will it be done? Monte Carlo Forecast for Jira Cloud replays your team's real weekly pace 10,000 times: the likely finish date, a safe date and the odds for any deadline.", HOME, home=True)
 page("docs/index.html", "Documentation", "How to run a Monte Carlo forecast in Jira and read the results.", DOCS, "/docs/")
 page("support/index.html", "Support", "How to get help with Monte Carlo Forecast for Jira.", SUPPORT, "/support/")
 page("privacy/index.html", "Privacy policy", "What data Monte Carlo Forecast for Jira uses and where it is kept.", PRIVACY, "/privacy/")
