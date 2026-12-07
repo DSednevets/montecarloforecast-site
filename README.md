@@ -25,6 +25,8 @@ banner.
 | `security/index.html` | Security and vulnerability reporting. Generated. | Through the script. |
 | `404.html` | Shown for an address that does not exist. Generated. | Through the script. |
 | `assets/css/site.css` | The only stylesheet. Its first section is a list of colours, spacing and text sizes with a plain-language comment on each. | **The first section, yes.** Change `--c-accent` to change the accent colour. |
+| `assets/js/forecast-demo.js` | The live forecast on the home page: a real Monte Carlo run in the visitor's browser on an example team. The only script; it loads nothing else. | Yes, the example data is at the top. |
+| `assets/img/*.webp` | Screens of the real app for the home page, made with `npm run marketplace:screenshots` in the app repository and cropped. | Replace when the app changes. |
 | `assets/favicon.svg` | The small icon in the browser tab. | Yes, if you have a replacement. |
 | `CNAME` | Created by GitHub when the custom domain was set. Contains `montecarloforecast.com`. | **No.** Deleting it un-attaches the domain. |
 | `.nojekyll` | An empty file. It tells GitHub Pages to publish these files exactly as they are, with no processing. | **No.** Leave it, and do not delete it. |
