@@ -20,12 +20,17 @@
   var fmt = function (d) { return d.getDate() + " " + MON[d.getMonth()]; };
   var fmtLong = function (d) { return d.getDate() + " " + MON[d.getMonth()] + " " + d.getFullYear(); };
 
+  // The first run uses a fixed seed so every visitor opens on the same picture (deadline 14 weeks out, 72%).
+  // "Run 10,000 again" uses Math.random, so the numbers wobble a little, as real Monte Carlo does.
+  function seeded(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var DEFAULT_DEADLINE = 14; // weeks from today
   var finishWeeks = [];
-  function simulate() {
+  function simulate(random) {
+    random = random || Math.random;
     finishWeeks = new Array(RUNS);
     for (var r = 0; r < RUNS; r++) {
       var left = LEFT, w = 0;
-      while (left > 0 && w < 78) { left -= WEEKLY[(Math.random() * HIST) | 0]; w++; }
+      while (left > 0 && w < 78) { left -= WEEKLY[(random() * HIST) | 0]; w++; }
       finishWeeks[r] = w;
     }
     finishWeeks.sort(function (a, b) { return a - b; });
@@ -93,7 +98,7 @@
     outLabels.p50.textContent = fmt(new Date(today.getTime() + p50 * WEEK));
     outLabels.p85.textContent = fmt(new Date(today.getTime() + p85 * WEEK));
     slider.min = 1; slider.max = p85 + 4;
-    if (deadline == null) deadline = p50;
+    if (deadline == null) deadline = DEFAULT_DEADLINE;
     deadline = Math.max(1, Math.min(p85 + 4, deadline));
     slider.value = deadline;
     update();
@@ -125,7 +130,7 @@
   slider.addEventListener("input", function () { deadline = +slider.value; update(); });
   root.querySelector("[data-action=rerun]").addEventListener("click", function () { simulate(); draw(); });
 
-  simulate();
+  simulate(seeded(2026));
   draw();
   root.classList.add("is-live");
 })();
