@@ -23,6 +23,9 @@
   // The first run uses a fixed seed so every visitor opens on the same picture (deadline 14 weeks out, 72%).
   // "Run 10,000 again" uses Math.random, so the numbers wobble a little, as real Monte Carlo does.
   function seeded(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // The opening deadline is a fixed date, moved by hand on the site when it gets close.
+  // If it is ever in the past or too near, the demo opens 14 weeks out instead.
+  var OPENING_DEADLINE = new Date(2027, 2, 18, 12); // 18 Mar 2027
   var DEFAULT_DEADLINE = 14; // weeks from today
   var finishWeeks = [];
   function simulate(random) {
@@ -98,7 +101,10 @@
     outLabels.p50.textContent = fmt(new Date(today.getTime() + p50 * WEEK));
     outLabels.p85.textContent = fmt(new Date(today.getTime() + p85 * WEEK));
     slider.min = 1; slider.max = p85 + 4;
-    if (deadline == null) deadline = DEFAULT_DEADLINE;
+    if (deadline == null) {
+      var w = (OPENING_DEADLINE - today) / WEEK;
+      deadline = w >= 1 && w <= p85 + 4 ? w : DEFAULT_DEADLINE;
+    }
     deadline = Math.max(1, Math.min(p85 + 4, deadline));
     slider.value = deadline;
     update();
